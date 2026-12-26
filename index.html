@@ -1,0 +1,670 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Northbridge Registrar — Student Registration System</title>
+    <meta
+      name="description"
+      content="A single-page student registration, directory, department analytics, and archive system built with pure HTML, CSS, vanilla JavaScript, and browser Local Storage."
+    />
+    <meta property="og:title" content="Northbridge Registrar — Student Registration System" />
+    <meta
+      property="og:description"
+      content="A single-page student registration, directory, department analytics, and archive system built with pure HTML, CSS, vanilla JavaScript, and browser Local Storage."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="stylesheet" href="style.css" />
+    <script src="script.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to main content</a>
+
+    <!-- Top Navigation Bar (Strict 3-Zone Contract) -->
+    <header class="topbar" role="banner">
+      <div class="topbar-inner">
+        <a href="#directory" class="brand" data-nav="directory">Northbridge Registrar</a>
+
+        <nav class="primary-nav" aria-label="Primary navigation">
+          <a href="#directory" class="nav-link is-active" data-nav="directory" aria-current="page">Directory</a>
+          <a href="#register" class="nav-link" data-nav="register">Register</a>
+          <a href="#departments" class="nav-link" data-nav="departments">Departments</a>
+          <a href="#archive" class="nav-link" data-nav="archive">Archive</a>
+        </nav>
+
+        <div class="topbar-actions">
+          <button type="button" class="btn btn-primary" id="header-register-btn">Register Student</button>
+          <button
+            type="button"
+            class="icon-btn mobile-menu-btn"
+            id="mobile-menu-btn"
+            aria-label="Toggle navigation menu"
+            aria-expanded="false"
+            aria-controls="mobile-nav"
+          >
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+              <line x1="4" y1="7" x2="20" y2="7" />
+              <line x1="4" y1="12" x2="20" y2="12" />
+              <line x1="4" y1="17" x2="20" y2="17" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <nav class="mobile-nav" id="mobile-nav" aria-label="Mobile navigation" hidden>
+        <a href="#directory" class="mobile-nav-link is-active" data-nav="directory">Directory</a>
+        <a href="#register" class="mobile-nav-link" data-nav="register">Register</a>
+        <a href="#departments" class="mobile-nav-link" data-nav="departments">Departments</a>
+        <a href="#archive" class="mobile-nav-link" data-nav="archive">Archive</a>
+      </nav>
+    </header>
+
+    <!-- Storage Warning Banner (Shown only if Local Storage fails) -->
+    <div class="storage-banner" id="storage-banner" role="alert" hidden>
+      <span id="storage-banner-text"></span>
+      <button type="button" class="btn-link" id="storage-banner-dismiss">Dismiss</button>
+    </div>
+
+    <main id="main-content" class="container" tabindex="-1">
+      <!-- ==================== VIEW 1: DIRECTORY ==================== -->
+      <section id="view-directory" class="view is-active" aria-labelledby="directory-heading">
+        <div class="page-head">
+          <div>
+            <h1 id="directory-heading" class="page-title">Student Directory</h1>
+            <p class="page-subtitle">Academic records stored locally in this browser · Fall 2026 – Summer 2027</p>
+          </div>
+          <div class="page-head-actions">
+            <button
+              type="button"
+              class="icon-btn"
+              id="theme-toggle-btn"
+              aria-label="Switch to dark theme"
+              title="Toggle light or dark theme"
+            >
+              <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+              </svg>
+              <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="4" />
+                <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
+              </svg>
+            </button>
+            <button type="button" class="btn btn-secondary" id="export-csv-btn">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="7 10 12 15 17 10" />
+                <line x1="12" y1="15" x2="12" y2="3" />
+              </svg>
+              <span>Export CSV</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Summary Metrics Strip (Single Flat Elevation, Hairline Divided) -->
+        <div class="metrics-strip" role="region" aria-label="Enrollment summary">
+          <div class="metric-cell">
+            <span class="metric-label">Directory Records</span>
+            <span class="metric-value tabular" id="metric-total">0</span>
+            <span class="metric-note" id="metric-total-note">Current enrollment list</span>
+          </div>
+          <div class="metric-cell">
+            <span class="metric-label">Active Enrolled</span>
+            <span class="metric-value tabular" id="metric-active">0</span>
+            <span class="metric-note" id="metric-active-note">0% of active directory</span>
+          </div>
+          <div class="metric-cell">
+            <span class="metric-label">Pending &amp; Waitlisted</span>
+            <span class="metric-value tabular" id="metric-pending">0</span>
+            <span class="metric-note" id="metric-pending-note">Awaiting final clearance</span>
+          </div>
+          <div class="metric-cell">
+            <span class="metric-label">Mean GPA</span>
+            <span class="metric-value tabular" id="metric-gpa">—</span>
+            <span class="metric-note" id="metric-gpa-note">Across graded students</span>
+          </div>
+        </div>
+
+        <!-- Toolbar & Filter Controls -->
+        <div class="sheet">
+          <div class="toolbar">
+            <div class="search-field">
+              <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="7" />
+                <line x1="20" y1="20" x2="16.2" y2="16.2" />
+              </svg>
+              <input
+                type="search"
+                id="search-input"
+                placeholder="Search name, ID, email, department, or course (press /)"
+                aria-label="Search students"
+                autocomplete="off"
+              />
+              <button type="button" class="search-clear" id="search-clear-btn" aria-label="Clear search" hidden>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                  <line x1="18" y1="6" x2="6" y2="18" />
+                  <line x1="6" y1="6" x2="18" y2="18" />
+                </svg>
+              </button>
+            </div>
+
+            <div class="toolbar-controls">
+              <div class="segmented" role="group" aria-label="Filter by status">
+                <button type="button" class="seg-btn is-active" data-status-filter="all">All</button>
+                <button type="button" class="seg-btn" data-status-filter="Active">Active</button>
+                <button type="button" class="seg-btn" data-status-filter="Pending">Pending</button>
+                <button type="button" class="seg-btn" data-status-filter="Waitlisted">Waitlisted</button>
+              </div>
+
+              <select id="filter-department" class="select-control" aria-label="Filter by department">
+                <option value="all">All Departments</option>
+              </select>
+
+              <select id="filter-year" class="select-control" aria-label="Filter by academic year">
+                <option value="all">All Years</option>
+                <option value="1st Year">1st Year</option>
+                <option value="2nd Year">2nd Year</option>
+                <option value="3rd Year">3rd Year</option>
+                <option value="4th Year">4th Year</option>
+                <option value="Graduate">Graduate</option>
+              </select>
+
+              <button type="button" class="btn-link clear-filters-btn" id="clear-filters-btn" hidden>Clear filters</button>
+            </div>
+          </div>
+
+          <!-- Bulk Action Bar -->
+          <div class="bulk-bar" id="bulk-bar" role="region" aria-label="Bulk actions" hidden>
+            <span class="bulk-count" id="bulk-count">0 selected</span>
+            <div class="bulk-actions">
+              <button type="button" class="btn btn-sm btn-secondary" id="bulk-active-btn">Set Active</button>
+              <button type="button" class="btn btn-sm btn-secondary" id="bulk-pending-btn">Set Pending</button>
+              <button type="button" class="btn btn-sm btn-secondary" id="bulk-archive-btn">Archive</button>
+              <button type="button" class="btn btn-sm btn-secondary" id="bulk-export-btn">Export Selected</button>
+              <button type="button" class="btn btn-sm btn-danger" id="bulk-delete-btn">Delete</button>
+              <button type="button" class="btn-link" id="bulk-clear-btn">Clear selection</button>
+            </div>
+          </div>
+
+          <!-- Data Table -->
+          <div class="table-wrap" id="table-wrap">
+            <table class="data-table" id="students-table">
+              <thead>
+                <tr>
+                  <th class="col-check">
+                    <input type="checkbox" id="select-all-checkbox" aria-label="Select all visible students" />
+                  </th>
+                  <th class="col-id" aria-sort="none">
+                    <button type="button" class="sort-btn" data-sort="id">ID <span class="sort-arrow" aria-hidden="true"></span></button>
+                  </th>
+                  <th class="col-name" aria-sort="none">
+                    <button type="button" class="sort-btn" data-sort="fullName">Student <span class="sort-arrow" aria-hidden="true"></span></button>
+                  </th>
+                  <th class="col-dept" aria-sort="none">
+                    <button type="button" class="sort-btn" data-sort="department">Department <span class="sort-arrow" aria-hidden="true"></span></button>
+                  </th>
+                  <th class="col-year" aria-sort="none">
+                    <button type="button" class="sort-btn" data-sort="year">Standing <span class="sort-arrow" aria-hidden="true"></span></button>
+                  </th>
+                  <th class="col-num" aria-sort="none">
+                    <button type="button" class="sort-btn sort-btn-right" data-sort="gpa">GPA <span class="sort-arrow" aria-hidden="true"></span></button>
+                  </th>
+                  <th class="col-status" aria-sort="none">
+                    <button type="button" class="sort-btn" data-sort="status">Status <span class="sort-arrow" aria-hidden="true"></span></button>
+                  </th>
+                  <th class="col-date" aria-sort="descending">
+                    <button type="button" class="sort-btn" data-sort="registeredAt">Registered <span class="sort-arrow" aria-hidden="true"></span></button>
+                  </th>
+                  <th class="col-actions"><span class="sr-only">Actions</span></th>
+                </tr>
+              </thead>
+              <tbody id="students-tbody"></tbody>
+            </table>
+          </div>
+
+          <!-- Empty State -->
+          <div class="empty-state" id="directory-empty" hidden>
+            <h2 class="empty-title" id="directory-empty-title">No students found</h2>
+            <p class="empty-text" id="directory-empty-text">Register a new student to begin building the academic directory.</p>
+            <div class="empty-actions" id="directory-empty-actions">
+              <button type="button" class="btn btn-primary" id="empty-register-btn">Register First Student</button>
+              <button type="button" class="btn btn-secondary" id="empty-clear-filters-btn" hidden>Clear Filters</button>
+              <button type="button" class="btn btn-secondary" id="empty-restore-sample-btn" hidden>Load Sample Data</button>
+            </div>
+          </div>
+
+          <!-- Table Footer / Pagination -->
+          <div class="table-footer" id="table-footer">
+            <div class="table-footer-left">
+              <span class="muted-text tabular" id="pagination-info">Showing 0 of 0</span>
+              <span class="sep" aria-hidden="true">·</span>
+              <label class="inline-label" for="page-size-select">Rows</label>
+              <select id="page-size-select" class="select-compact" aria-label="Rows per page">
+                <option value="8">8</option>
+                <option value="15">15</option>
+                <option value="25">25</option>
+                <option value="all">All</option>
+              </select>
+            </div>
+            <div class="pagination-controls" id="pagination-controls">
+              <button type="button" class="btn btn-sm btn-secondary" id="prev-page-btn">Previous</button>
+              <span class="page-indicator tabular" id="page-indicator">Page 1 of 1</span>
+              <button type="button" class="btn btn-sm btn-secondary" id="next-page-btn">Next</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 2: REGISTER / EDIT ==================== -->
+      <section id="view-register" class="view" aria-labelledby="register-heading" hidden>
+        <div class="page-head">
+          <div>
+            <h1 id="register-heading" class="page-title">New Student Registration</h1>
+            <p class="page-subtitle" id="register-subtitle">Complete the enrollment record below. Required fields are marked with an asterisk.</p>
+          </div>
+          <div class="page-head-actions">
+            <button type="button" class="btn btn-secondary" id="cancel-edit-btn">Back to Directory</button>
+          </div>
+        </div>
+
+        <form id="student-form" class="sheet form-sheet" novalidate>
+          <!-- Validation Summary -->
+          <div class="form-alert" id="form-alert" role="alert" hidden>
+            <strong id="form-alert-title">Please review the highlighted fields before saving.</strong>
+            <ul id="form-alert-list"></ul>
+          </div>
+
+          <!-- Section 1: Personal Details -->
+          <fieldset class="form-section">
+            <legend class="form-section-title">01. Personal Details</legend>
+            <p class="form-section-desc">Core identity and contact details used for official correspondence.</p>
+
+            <div class="form-grid">
+              <div class="field">
+                <label for="field-id">Student ID <span class="req">*</span></label>
+                <div class="input-with-action">
+                  <input type="text" id="field-id" name="id" placeholder="STU-2026-0001" required maxlength="24" autocomplete="off" />
+                  <button type="button" class="btn btn-sm btn-secondary" id="regen-id-btn" title="Generate next available ID">Generate</button>
+                </div>
+                <span class="field-error" id="error-id" role="alert"></span>
+              </div>
+
+              <div class="field">
+                <label for="field-fullName">Full Name <span class="req">*</span></label>
+                <input type="text" id="field-fullName" name="fullName" placeholder="e.g., Nadia Rahman" required maxlength="80" autocomplete="name" />
+                <span class="field-error" id="error-fullName" role="alert"></span>
+              </div>
+
+              <div class="field">
+                <label for="field-email">Email Address <span class="req">*</span></label>
+                <input type="email" id="field-email" name="email" placeholder="name@northbridge.edu" required maxlength="120" autocomplete="email" />
+                <span class="field-error" id="error-email" role="alert"></span>
+              </div>
+
+              <div class="field">
+                <label for="field-phone">Phone Number</label>
+                <input type="tel" id="field-phone" name="phone" placeholder="+1 (555) 234-5678" maxlength="28" autocomplete="tel" />
+                <span class="field-error" id="error-phone" role="alert"></span>
+              </div>
+
+              <div class="field">
+                <label for="field-dob">Date of Birth <span class="req">*</span></label>
+                <input type="date" id="field-dob" name="dob" required />
+                <span class="field-error" id="error-dob" role="alert"></span>
+              </div>
+
+              <div class="field">
+                <label for="field-gender">Gender</label>
+                <select id="field-gender" name="gender">
+                  <option value="Prefer not to say">Prefer not to say</option>
+                  <option value="Female">Female</option>
+                  <option value="Male">Male</option>
+                  <option value="Non-binary">Non-binary</option>
+                </select>
+                <span class="field-error" id="error-gender" role="alert"></span>
+              </div>
+
+              <div class="field field-span-2">
+                <label for="field-address">Residential Address</label>
+                <input type="text" id="field-address" name="address" placeholder="Street address, city, postal code" maxlength="180" autocomplete="street-address" />
+                <span class="field-error" id="error-address" role="alert"></span>
+              </div>
+            </div>
+          </fieldset>
+
+          <!-- Section 2: Academic Placement -->
+          <fieldset class="form-section">
+            <legend class="form-section-title">02. Academic Placement</legend>
+            <p class="form-section-desc">Department assignment, degree track, standing, and registration status.</p>
+
+            <div class="form-grid">
+              <div class="field">
+                <label for="field-department">Department <span class="req">*</span></label>
+                <select id="field-department" name="department" required>
+                  <option value="">Select department…</option>
+                </select>
+                <span class="field-error" id="error-department" role="alert"></span>
+              </div>
+
+              <div class="field">
+                <label for="field-program">Degree Program <span class="req">*</span></label>
+                <select id="field-program" name="program" required>
+                  <option value="B.Sc.">B.Sc. (Bachelor of Science)</option>
+                  <option value="B.A.">B.A. (Bachelor of Arts)</option>
+                  <option value="B.Eng.">B.Eng. (Bachelor of Engineering)</option>
+                  <option value="M.Sc.">M.Sc. (Master of Science)</option>
+                  <option value="Ph.D.">Ph.D. (Doctor of Philosophy)</option>
+                </select>
+                <span class="field-error" id="error-program" role="alert"></span>
+              </div>
+
+              <div class="field">
+                <label for="field-year">Academic Standing <span class="req">*</span></label>
+                <select id="field-year" name="year" required>
+                  <option value="1st Year">1st Year</option>
+                  <option value="2nd Year">2nd Year</option>
+                  <option value="3rd Year">3rd Year</option>
+                  <option value="4th Year">4th Year</option>
+                  <option value="Graduate">Graduate</option>
+                </select>
+                <span class="field-error" id="error-year" role="alert"></span>
+              </div>
+
+              <div class="field">
+                <label for="field-semester">Entry Term <span class="req">*</span></label>
+                <select id="field-semester" name="semester" required>
+                  <option value="Fall 2026">Fall 2026</option>
+                  <option value="Spring 2027">Spring 2027</option>
+                  <option value="Summer 2027">Summer 2027</option>
+                </select>
+                <span class="field-error" id="error-semester" role="alert"></span>
+              </div>
+
+              <div class="field">
+                <label for="field-status">Enrollment Status <span class="req">*</span></label>
+                <select id="field-status" name="status" required>
+                  <option value="Active">Active</option>
+                  <option value="Pending">Pending</option>
+                  <option value="Waitlisted">Waitlisted</option>
+                  <option value="Deferred">Deferred</option>
+                  <option value="Graduated">Graduated</option>
+                  <option value="Withdrawn">Withdrawn</option>
+                </select>
+                <span class="field-error" id="error-status" role="alert"></span>
+              </div>
+
+              <div class="field">
+                <label for="field-advisor">Faculty Advisor</label>
+                <input type="text" id="field-advisor" name="advisor" placeholder="e.g., Dr. Hannah Lindqvist" maxlength="80" />
+                <span class="field-error" id="error-advisor" role="alert"></span>
+              </div>
+
+              <div class="field">
+                <label for="field-gpa">Cumulative GPA (0.00 – 4.00)</label>
+                <input type="number" id="field-gpa" name="gpa" min="0" max="4" step="0.01" placeholder="e.g., 3.65" />
+                <span class="field-error" id="error-gpa" role="alert"></span>
+              </div>
+
+              <div class="field">
+                <label for="field-credits">Completed Credits (0 – 200)</label>
+                <input type="number" id="field-credits" name="credits" min="0" max="200" step="1" placeholder="e.g., 45" />
+                <span class="field-error" id="error-credits" role="alert"></span>
+              </div>
+            </div>
+          </fieldset>
+
+          <!-- Section 3: Course Enrollment -->
+          <fieldset class="form-section">
+            <legend class="form-section-title">03. Course Enrollment</legend>
+            <p class="form-section-desc" id="courses-help">Select up to 6 courses for this term. Options update based on the chosen department.</p>
+            <div class="course-grid" id="course-selector" role="group" aria-label="Available courses"></div>
+            <div class="course-meta">
+              <span class="muted-text tabular" id="selected-courses-count">0 of 6 courses selected</span>
+              <span class="field-error" id="error-courses" role="alert"></span>
+            </div>
+          </fieldset>
+
+          <!-- Section 4: Emergency Contact & Notes -->
+          <fieldset class="form-section">
+            <legend class="form-section-title">04. Emergency Contact &amp; Notes</legend>
+            <p class="form-section-desc">Optional guardian details and registrar remarks.</p>
+
+            <div class="form-grid">
+              <div class="field">
+                <label for="field-guardianName">Emergency Contact Name</label>
+                <input type="text" id="field-guardianName" name="guardianName" placeholder="Full name and relationship" maxlength="80" />
+                <span class="field-error" id="error-guardianName" role="alert"></span>
+              </div>
+
+              <div class="field">
+                <label for="field-guardianPhone">Emergency Contact Phone</label>
+                <input type="tel" id="field-guardianPhone" name="guardianPhone" placeholder="+1 (555) 987-6543" maxlength="28" />
+                <span class="field-error" id="error-guardianPhone" role="alert"></span>
+              </div>
+
+              <div class="field field-span-2">
+                <label for="field-notes">Registrar Notes</label>
+                <textarea id="field-notes" name="notes" rows="3" maxlength="600" placeholder="Transfer credits, scholarship notes, or advising accommodations…"></textarea>
+                <span class="field-error" id="error-notes" role="alert"></span>
+              </div>
+            </div>
+          </fieldset>
+
+          <div class="form-footer">
+            <button type="button" class="btn btn-secondary" id="form-reset-btn">Reset Form</button>
+            <div class="form-footer-right">
+              <button type="button" class="btn btn-secondary" id="form-cancel-btn">Cancel</button>
+              <button type="submit" class="btn btn-primary" id="form-submit-btn">Save Registration</button>
+            </div>
+          </div>
+        </form>
+      </section>
+
+      <!-- ==================== VIEW 3: DEPARTMENTS ==================== -->
+      <section id="view-departments" class="view" aria-labelledby="departments-heading" hidden>
+        <div class="page-head">
+          <div>
+            <h1 id="departments-heading" class="page-title">Departments &amp; Enrollment</h1>
+            <p class="page-subtitle">Live distribution calculated from local student records. Select any department to open its roster.</p>
+          </div>
+          <div class="page-head-actions">
+            <button type="button" class="btn btn-secondary" id="dept-register-btn">Add Student</button>
+          </div>
+        </div>
+
+        <div class="sheet dept-sheet">
+          <div class="section-header-row">
+            <h2 class="section-title">Enrollment by Department</h2>
+            <span class="muted-text tabular" id="dept-summary-caption">0 students across 8 departments</span>
+          </div>
+          <div class="dept-list" id="dept-breakdown-list"></div>
+        </div>
+
+        <div class="split-grid">
+          <div class="sheet panel-sheet">
+            <h2 class="section-title">By Academic Standing</h2>
+            <div class="bar-list" id="year-breakdown-list"></div>
+          </div>
+
+          <div class="sheet panel-sheet">
+            <h2 class="section-title">By Degree Program</h2>
+            <div class="bar-list" id="program-breakdown-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 4: ARCHIVE & BACKUP ==================== -->
+      <section id="view-archive" class="view" aria-labelledby="archive-heading" hidden>
+        <div class="page-head">
+          <div>
+            <h1 id="archive-heading" class="page-title">Archive &amp; Data Management</h1>
+            <p class="page-subtitle">Graduated, deferred, and withdrawn records, alongside local backup and restore controls.</p>
+          </div>
+        </div>
+
+        <div class="sheet">
+          <div class="toolbar">
+            <div class="section-header-inline">
+              <h2 class="section-title">Archived Student Records</h2>
+              <span class="muted-text tabular" id="archive-count-label">0 records</span>
+            </div>
+            <div class="segmented" role="group" aria-label="Filter archived records">
+              <button type="button" class="seg-btn is-active" data-archive-filter="all">All</button>
+              <button type="button" class="seg-btn" data-archive-filter="Graduated">Graduated</button>
+              <button type="button" class="seg-btn" data-archive-filter="Deferred">Deferred</button>
+              <button type="button" class="seg-btn" data-archive-filter="Withdrawn">Withdrawn</button>
+            </div>
+          </div>
+
+          <div class="table-wrap" id="archive-table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th class="col-id">ID</th>
+                  <th class="col-name">Student</th>
+                  <th class="col-dept">Department</th>
+                  <th class="col-year">Standing</th>
+                  <th class="col-status">Status</th>
+                  <th class="col-date">Updated</th>
+                  <th class="col-actions"><span class="sr-only">Actions</span></th>
+                </tr>
+              </thead>
+              <tbody id="archive-tbody"></tbody>
+            </table>
+          </div>
+
+          <div class="empty-state" id="archive-empty" hidden>
+            <h3 class="empty-title">Archive is empty</h3>
+            <p class="empty-text">Students marked as Graduated, Deferred, or Withdrawn appear here and can be restored anytime.</p>
+          </div>
+        </div>
+
+        <!-- Local Data Portability -->
+        <div class="sheet data-sheet">
+          <div class="section-header-row">
+            <div>
+              <h2 class="section-title">Local Storage &amp; Backups</h2>
+              <p class="section-desc">All student records remain strictly on this device. Export a JSON snapshot before clearing browser data.</p>
+            </div>
+            <span class="muted-text tabular" id="storage-usage-label">0 KB used</span>
+          </div>
+
+          <div class="data-actions-grid">
+            <div class="data-action-item">
+              <h3>Export CSV Spreadsheet</h3>
+              <p>Download all records (including archived) as a UTF-8 CSV file ready for Excel or Sheets.</p>
+              <button type="button" class="btn btn-secondary" id="archive-export-csv-btn">Download CSV</button>
+            </div>
+
+            <div class="data-action-item">
+              <h3>Export JSON Backup</h3>
+              <p>Save a complete snapshot of every field, course enrollment, and timestamp.</p>
+              <button type="button" class="btn btn-secondary" id="export-json-btn">Download Backup</button>
+            </div>
+
+            <div class="data-action-item">
+              <h3>Import JSON Backup</h3>
+              <p>Restore from a previous Northbridge Registrar backup file (merge or replace).</p>
+              <input type="file" id="import-json-input" accept="application/json,.json" hidden />
+              <button type="button" class="btn btn-secondary" id="import-json-btn">Choose JSON File</button>
+            </div>
+
+            <div class="data-action-item">
+              <h3>Sample Data &amp; Reset</h3>
+              <p>Load the default demonstration roster or permanently erase all locally stored records.</p>
+              <div class="inline-btn-group">
+                <button type="button" class="btn btn-secondary" id="restore-sample-btn">Load Sample Data</button>
+                <button type="button" class="btn btn-danger" id="clear-all-btn">Clear All Records</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="footer-inner">
+        <span>Northbridge Registrar</span>
+        <span class="sep" aria-hidden="true">·</span>
+        <span>Data persists locally in browser storage</span>
+        <span class="sep" aria-hidden="true">·</span>
+        <span class="tabular" id="footer-record-count">0 total records</span>
+      </div>
+    </footer>
+
+    <!-- ==================== STUDENT DETAIL DRAWER ==================== -->
+    <div class="drawer-backdrop" id="drawer-backdrop" hidden></div>
+    <aside
+      class="drawer"
+      id="student-drawer"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="drawer-student-name"
+      hidden
+    >
+      <div class="drawer-header">
+        <div>
+          <span class="drawer-kicker tabular" id="drawer-student-id">STU-2026-0001</span>
+          <h2 class="drawer-title" id="drawer-student-name">Student Name</h2>
+        </div>
+        <button type="button" class="icon-btn" id="drawer-close-btn" aria-label="Close student details">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="drawer-body" id="drawer-body"></div>
+
+      <div class="drawer-footer">
+        <div class="drawer-footer-left">
+          <select id="drawer-status-select" class="select-control" aria-label="Change enrollment status">
+            <option value="Active">Active</option>
+            <option value="Pending">Pending</option>
+            <option value="Waitlisted">Waitlisted</option>
+            <option value="Deferred">Deferred</option>
+            <option value="Graduated">Graduated</option>
+            <option value="Withdrawn">Withdrawn</option>
+          </select>
+        </div>
+        <div class="drawer-footer-right">
+          <button type="button" class="btn btn-secondary" id="drawer-print-btn">Print Slip</button>
+          <button type="button" class="btn btn-primary" id="drawer-edit-btn">Edit Record</button>
+          <button type="button" class="btn btn-danger" id="drawer-delete-btn">Delete</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ==================== CONFIRMATION MODAL ==================== -->
+    <div class="modal-backdrop" id="confirm-backdrop" hidden>
+      <div class="modal" id="confirm-modal" role="alertdialog" aria-modal="true" aria-labelledby="confirm-title" aria-describedby="confirm-message">
+        <h2 class="modal-title" id="confirm-title">Confirm Action</h2>
+        <p class="modal-message" id="confirm-message"></p>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" id="confirm-cancel-btn">Cancel</button>
+          <button type="button" class="btn btn-danger" id="confirm-ok-btn">Confirm</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== IMPORT BACKUP MODAL ==================== -->
+    <div class="modal-backdrop" id="import-backdrop" hidden>
+      <div class="modal" id="import-modal" role="dialog" aria-modal="true" aria-labelledby="import-title">
+        <h2 class="modal-title" id="import-title">Import Backup</h2>
+        <p class="modal-message" id="import-summary"></p>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" id="import-cancel-btn">Cancel</button>
+          <button type="button" class="btn btn-secondary" id="import-merge-btn">Merge Records</button>
+          <button type="button" class="btn btn-primary" id="import-replace-btn">Replace All</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== TOAST NOTIFICATION ==================== -->
+    <div class="toast-region" id="toast-region" aria-live="polite" aria-atomic="true"></div>
+
+    <!-- Hidden Print Slip Template (Populated dynamically on print) -->
+    <section class="print-slip" id="print-slip" aria-hidden="true"></section>
+  </body>
+</html>

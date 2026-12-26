@@ -1,0 +1,6 @@
+{
+  "name": "Northbridge Registrar — Student Registration System",
+  "description": "A single-page student registration, directory, department analytics, and archive system built with pure HTML, CSS, vanilla JavaScript, and browser Local Storage.",
+  "requestFramePermissions": [],
+  "majorCapabilities": []
+}
